@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "milestone": "Step 2 typed RPC hardware verified",
+  "recorded_date": "2026-10-24",
+  "git_parent": "b9827a4900fa0c36039b4205e8329f742721ab0e",
+  "git_checkpoint": "Recommended separate baseline commit/tag; not created automatically",
+  "hardware_cases_passed": 5,
+  "hardware_cases_failed": 0,
+  "offline_tests_passed": 10,
+  "physical_observation": "User confirmed STM LED 3 steady blue, not QRB LED 2",
+  "limitations": [
+    "Malformed-wire testing not performed",
+    "No boot/reset/reflash security guarantee",
+    "Runtime image tag and tools are not a hermetic build"
+  ],
+  "app_id": "user:app_import_3892091462",
+  "program_bytes": 87884,
+  "global_ram_bytes": 35452,
+  "files": {
+    "app.yaml": "b4947871b57929281f883332de3ceef3dd1aabd8c2b59898b71e35f8d32e985f",
+    "apps/step2/README.md": "b43abbb9132288a05527658f56c94762eac40053579bff43af40bb95f8e56282",
+    "apps/step2/app.yaml": "1b90fb1655e54f9f2f6a4b7bde6adfa38cd6ce71ec78706f31734a1e372731a7",
+    "apps/step2/python/main.py": "8fb8ae0c056147135b27c5f2be96cd41ecaa90908a42f1db8acae1f8a8100f35",
+    "apps/step2/python/rpc_client.py": "413233771c0d6598f71339ab31dbd3ee3cdcb205e65af3f8bcdf7af011a9c934",
+    "apps/step2/python/rpc_demo.py": "61dfb7b30fd1628aed9fbc4e9cfc94986752d17bc759e2e7f4edc10a185e747a",
+    "apps/step2/sketch/sketch.ino": "624a429324de35c0a95faaeb6f17eaa7140f5467470fe2c7aa4a377777ba6151",
+    "apps/step2/sketch/sketch.yaml": "46f0c79abfd9e04755661d3a878d9688cbd51fa35bb958ddf62c92209bf6d2ef",
+    "docs/STEP2.md": "5953f18b05b0e85d1c710445c01aae399c67709e75f2bb894952e484dc4e3a0d",
+    "python/main.py": "451f50b3c47ff8757839d668e9ad5023493e5c8a6f1c615f0384dde6ab60071b",
+    "scripts/package_step2.py": "4c19c41fa4eec5ba014742d91dcc42adb83909006f8c49d7a93d559fcc1b1e1d",
+    "sketch/sketch.ino": "4c5e9100cc38775d6de51e9570fc0ad8839a1669fc364fb568d1575802ed40ca",
+    "sketch/sketch.yaml": "46f0c79abfd9e04755661d3a878d9688cbd51fa35bb958ddf62c92209bf6d2ef",
+    "tests/test_step2_protocol.py": "6e1aa5969b2550ae70525ac64be9cf0f9633cfb21651e6b9f32ae972cf1fe765"
+  },
+  "archives": {
+    "dist/AEGIS-step1.zip": "4d8dbc583d3c2a2cc35793bb9eacdb68fb501db3d82e4fe741becc8ca2245323",
+    "dist/AEGIS-step2-preflight-20261024.zip": "912fc8fd091817f6907b6d1715bd2fee0265979757090e8359a77cc540228a5c",
+    "dist/AEGIS-step2-verified-20261024.zip": "f836f1ad8d8bd2329b530a099683b9d82fb77c7a15c5a304aa346560a3064ea5",
+    "dist/AEGIS-step2.zip": "0d15c96fe7c7c14c8878a248df2488e526c67c1365170eb2b105b37e18de99a9"
+  },
+  "step2_application_members": [
+    "app.yaml",
+    "python/main.py",
+    "python/rpc_client.py",
+    "python/rpc_demo.py",
+    "sketch/sketch.ino",
+    "sketch/sketch.yaml"
+  ],
+  "runtime_image": {
+    "tag": "ghcr.io/arduino/app-bricks/python-apps-base:0.13.1",
+    "image_id": "sha256:cb4b25a861ca0773d60ea7768beb057e747c2bdf349501619ca6437bcf7fce5a",
+    "registry_digest": "ghcr.io/arduino/app-bricks/python-apps-base@sha256:d861e0957da802816d82cbb021c97c064c6582edbc83e1c5f5daac3d05f9c374"
+  }
+}

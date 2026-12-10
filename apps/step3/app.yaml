@@ -1,0 +1,3 @@
+name: Seraph Live
+description: MCU-owned safety simulation; onboard LEDs and integer output only.
+bricks: []

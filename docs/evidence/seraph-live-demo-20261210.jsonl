@@ -1,0 +1,5 @@
+{"event": "safe_start", "status": {"accepted_count": 0, "fault": 0, "heartbeat_age_ms": -1, "last_id": 0, "lease_active": 0, "observed_tick": 20184, "output": 0, "request_id": 0, "state": 0, "status": 0, "version": 1}}
+{"event": "limit_rejected", "status": {"accepted_count": 2, "fault": 0, "heartbeat_age_ms": 84, "last_id": 3, "lease_active": 1, "observed_tick": 21361, "output": 0, "request_id": 3, "state": 1, "status": 7, "version": 1}}
+{"event": "ready_to_disconnect", "heartbeat": {"accepted_count": 22, "fault": 0, "heartbeat_age_ms": 0, "last_id": 23, "lease_active": 1, "observed_tick": 24023, "output": 60, "request_id": 23, "state": 1, "status": 0, "version": 1}}
+{"event": "client_disconnected", "result": {"delivery": "unknown", "detail": "Request 'aegis.safety' timed out after 0.5s", "result": "communication_error"}}
+{"elapsed_ms": 1500, "event": "direct_reconnect", "last_heartbeat_tick": 24023, "rearm_status": 9, "status": {"accepted_count": 22, "fault": 1, "heartbeat_age_ms": -1, "last_id": 23, "lease_active": 0, "observed_tick": 30705, "output": 0, "request_id": 0, "state": 2, "status": 0, "version": 1}, "trip_tick": 25523}

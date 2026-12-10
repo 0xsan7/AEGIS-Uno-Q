@@ -1,62 +1,49 @@
-# AEGIS
+# Seraph
 
-An experimental project exploring MCU-side validation of Linux-originated commands on the **Arduino UNO Q**.
+Seraph is an **Arduino UNO Q proof of concept for hardware that can refuse a software command**. Linux requests changes over Arduino Bridge. The STM32 checks each request, owns the simulated output, and independently sets it to zero when the Linux heartbeat expires.
 
-The intended design places output control and validation on the STM32U585, while Linux proposes operations through Arduino Router/Bridge. The current implementation establishes the application structure, an MCU startup indicator, and a separate interprocessor communication demo. The safety policy is not implemented yet.
+The project began as AEGIS. The name Seraph comes from the six-winged beings in Isaiah's vision. [Isaiah 6:2](https://www.biblegateway.com/passage/?search=Isaiah+6%3A2&version=NIV)
 
-> **Development prototype.** Firmware builds and offline tests have passed. Successful deployment, physical LED behavior, and a real on-board RPC exchange remain unverified. AEGIS is not a validated or certified safety controller.
+## What it does
 
-## Current status
+- **Checks commands on the MCU.** The simulated output is limited to 0–60 and may increase by at most 10 per command. The MCU also rejects stale and out-of-sequence requests.
+- **Stops on heartbeat loss.** The MCU records a fault, sets the output to zero, and refuses to rearm. A deliberate app restart clears this volatile fault latch. ARM still requires a fresh heartbeat.
+- **Shows live state over USB.** A passive status endpoint reports the state, simulated output, heartbeat age, and fault cause. Reading it does not renew the heartbeat or trigger expiry.
 
-| Milestone | Implementation | Verification |
-| --- | --- | --- |
-| Step 1 — MCU startup indicator | LED 3 flashes green three times, then remains green | Profile compilation passed on the UNO Q; physical behavior and Linux app startup pending |
-| Step 2 — Linux-to-MCU command | One Bridge request, structured acknowledgement, green/blue commands, and explicit rejection | Firmware compilation and 10 offline tests passed; physical RPC and LED checks pending |
-| Step 3 — MCU safety policy | Not implemented | Not tested |
+## Try the demo
 
-The LED descriptions above are expected behavior from the code, not recorded hardware observations. See [verification evidence and remaining work](docs/PROGRESS.md) for details.
+You need an Arduino UNO Q, a USB-C data cable, and Arduino App Lab or the board's App CLI. The only physical output is onboard **STM LED 3**. Build the importable app ZIP from a checkout with Python 3:
 
-## How it is organized
-
-The repository contains two independent Arduino App Lab applications:
-
-```text
-AEGIS/
-├── app.yaml                 # Step 1 application manifest
-├── python/main.py           # Step 1 Linux lifecycle entry point
-├── sketch/                  # Step 1 MCU sketch and pinned dependencies
-├── apps/step2/              # Separate Bridge/RPC demonstration app
-├── docs/                    # Architecture, setup, and verification records
-├── scripts/package_step2.py # Step 2 App Lab archive builder
-└── tests/                   # Offline Python protocol checks
+```sh
+python3 -B scripts/package_step3.py --output dist/Seraph-UNO-Q-app.zip
 ```
 
-Step 1 sends no application commands to the MCU. Step 2 uses `aegis.command(request_id, command)` to request green or blue on MCU LED 3 and validate the returned acknowledgement. It does not implement a safety policy, heartbeat, authentication, or replay protection.
+Import the ZIP, start **Seraph Live**, and use the Mac demo script and watcher. The demo requests an invalid output, ramps through accepted values, disconnects its own Router connection, and shows the MCU refusing to rearm after a reconnect. STM LED 3 shows **green → blue → red**. [Setup and demo commands](docs/DEMO.md)
 
-## Hardware and setup
+## Verified on the UNO Q
 
-- Arduino UNO Q and a USB-C data cable.
-- Arduino App Lab; the recorded development version is 1.0.0.
-- Arduino Q Boards / Zephyr core 1.0.0 and the library versions pinned in each app's `sketch/sketch.yaml`.
+| Check | Observed result |
+| --- | --- |
+| Command validation | Accepted the ramp to 60, refused invalid requests, and returned to zero on STOP. |
+| Sender exit and forced termination | Output fell to zero and the MCU latched the fault, including runs with Linux CPU load. |
+| Passive RPC load | Three trials collected 2,271 valid snapshots. The MCU watchdog recorded expiry at **1,500–1,501 ms** after the last heartbeat. |
+| Client connection loss | A fresh client could read the fault after reconnecting, and the MCU refused to rearm. |
+| Physical indicator and reboot recovery | The operator observed green, blue, and steady red on STM LED 3. A USB-C cable swap produced a new Linux boot. Manually starting Seraph then returned SAFE at zero and ARM without a heartbeat was rejected. |
 
-These demos use onboard LEDs and need no external electronics. Python uses the App Lab-provided `arduino.app_utils` runtime; no extra pip packages or Bricks are declared. Initial dependency downloads require internet access.
+[Timing results](docs/QUALIFICATION.md) · [Physical observation and recovery record](docs/evidence/seraph-visual-cable-recovery-20261210.jsonl) · [Full verification history](docs/PROGRESS.md)
 
-Start with the [Step 1 hardware setup guide](docs/HARDWARE_SETUP.md). Complete Step 1 hardware acceptance before following the [Step 2 deployment and RPC verification procedure](docs/STEP2.md). App Lab **Run** builds and uploads MCU firmware; review the selected application before running it.
+## Source and tests
 
-Deployment ZIPs and build artifacts are not tracked. Generate a fresh archive from the current source using the documented packaging steps. Previously generated local archives may contain older dependency metadata.
-
-## Offline checks
-
-From the repository root, run:
+- `apps/step3/` contains the current firmware, safety policy, and Linux app.
+- `scripts/` contains the app packager, demo, live watcher, and hardware verification tools.
+- `tests/` contains offline C++ policy and Python protocol checks. The repository root and `apps/step2/` preserve the earlier hardware milestones.
 
 ```sh
 python3 -B -m unittest discover -s tests -v
 ```
 
-These tests check acknowledgement parsing and argument validation using explicitly synthetic fixtures. They do not communicate with an Arduino or establish hardware acceptance.
+The C++ tests require `clang++` or `g++`. Compile the firmware with `python3 -B scripts/compile_step3.py` using the pinned UNO Q toolchain. The historical baseline verifier also expects the original local archives. [Build and wire protocol](docs/STEP3.md) · [Step 2 baseline](baselines/README.md)
 
-## Design boundaries
+## Scope
 
-The future policy is intended to validate requests within the MCU application. Linux still participates in firmware deployment and reset, so processor separation alone does not protect against an attacker who can replace MCU firmware. A steady LED is not proof of continuing execution or system health.
-
-Read the [architecture and threat model](docs/ARCHITECTURE.md) for the processor responsibilities, assumptions, and limits.
+The output is an integer in an onboard simulation. The timing figures are observations from bounded tests. Board-wide Router outage, electrical behavior during power loss, and worst-case MCU timing remain unverified. Linux retains its firmware deployment and reset capabilities on the stock UNO Q. Real equipment would require its own safety design and validation. [Architecture and threat model](docs/ARCHITECTURE.md)

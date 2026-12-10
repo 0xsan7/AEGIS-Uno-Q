@@ -1,4 +1,10 @@
-# AEGIS architecture — Step 1
+# Architecture index
+
+Step 1 and Step 2 hardware acceptance are recorded in [PROGRESS.md](PROGRESS.md). The following original Step 1/2 architecture notes are historical; statements that physical acceptance is pending are superseded by that record.
+
+The current separate Step 3 safety simulation, invariants, state transitions, timing model, threat model, offline results and deployment gate are in [STEP3.md](STEP3.md). Step 3 has not been deployed. Its volatile latch does not protect against Linux-controlled MCU reset or reflashing.
+
+# Seraph architecture
 
 ## Scope and implemented state
 
