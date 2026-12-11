@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seraph · UNO Q monitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #edf2f6;
+      --muted: #a6b4c1;
+      --line: #34434d;
+      --neutral: #bbc8d1;
+      --green: #8de6ac;
+      --blue: #8fc4ff;
+      --red: #ff9b91;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #11181e;
+      color: var(--text);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main { width: min(100% - 2.5rem, 58rem); margin: clamp(2rem, 8vw, 6rem) auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1.1; letter-spacing: -.045em; }
+    header p { color: var(--muted); margin: .5rem 0 0; }
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      border: 1px solid var(--line);
+      border-radius: 2rem;
+      padding: .4rem .8rem;
+      color: var(--neutral);
+      font-size: .875rem;
+    }
+    .connection::before {
+      content: "";
+      width: .5rem;
+      height: .5rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    [data-connection="connected"] { color: var(--green); }
+    [data-connection="disconnected"] { color: var(--red); }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: .875rem;
+      overflow: hidden;
+      margin: 2rem 0 0;
+    }
+    dl > div { background: #19232b; padding: clamp(1rem, 4vw, 2rem); min-width: 0; }
+    dt { color: var(--muted); font-size: .9375rem; }
+    dd { margin: .45rem 0 0; }
+    .reading {
+      font: 600 clamp(1.25rem, 4vw, 2rem)/1.2 ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .state { color: var(--neutral); }
+    [data-state="SAFE"] { color: var(--green); }
+    [data-state="RUNNING"] { color: var(--blue); }
+    [data-state="FAULT_LATCHED"] { color: var(--red); }
+    .output-limit { margin-inline-start: .25rem; color: var(--muted); font-size: .95rem; }
+    meter { display: block; width: 100%; height: .65rem; margin-top: .8rem; }
+    meter::-webkit-meter-bar { background: #34434d; border: 0; }
+    meter::-webkit-meter-optimum-value { background: var(--blue); }
+    meter::-moz-meter-bar { background: var(--blue); }
+    [hidden] { display: none; }
+    @media (max-width: 38rem) {
+      header { align-items: flex-start; }
+      dl { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 24rem) {
+      header { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Seraph</h1>
+        <p>Arduino UNO Q · Read-only monitor</p>
+      </div>
+      <span id="connection" class="connection" data-connection="connecting" role="status">Connecting</span>
+    </header>
+    <dl>
+      <div>
+        <dt>MCU state</dt>
+        <dd id="state" class="reading state">—</dd>
+      </div>
+      <div>
+        <dt>Simulated output</dt>
+        <dd>
+          <span id="output" class="reading">—</span><span id="limit" class="output-limit" hidden>/ 60</span>
+          <meter id="level" min="0" max="60" value="0" aria-hidden="true" hidden></meter>
+        </dd>
+      </div>
+      <div>
+        <dt>Heartbeat age</dt>
+        <dd id="heartbeat" class="reading">—</dd>
+      </div>
+      <div>
+        <dt>Fault</dt>
+        <dd id="fault" class="reading">—</dd>
+      </div>
+    </dl>
+  </main>
+  <script>
+    const connection = document.querySelector('#connection');
+    const state = document.querySelector('#state');
+    const output = document.querySelector('#output');
+    const limit = document.querySelector('#limit');
+    const level = document.querySelector('#level');
+    const heartbeat = document.querySelector('#heartbeat');
+    const fault = document.querySelector('#fault');
+    const connectionLabels = {connecting: 'Connecting', connected: 'Connected', disconnected: 'Disconnected'};
+    const faultLabels = {none: 'None', 'heartbeat timeout': 'Heartbeat timeout', startup: 'Startup', clock: 'Clock'};
+
+    function render(data) {
+      const connected = data.connection === 'connected';
+      if (connection.dataset.connection !== data.connection) {
+        connection.dataset.connection = data.connection;
+        connection.textContent = connectionLabels[data.connection];
+      }
+      state.dataset.state = connected ? data.state : '';
+      state.textContent = connected ? data.state : '—';
+      output.textContent = connected ? data.output : '—';
+      limit.hidden = !connected;
+      level.hidden = !connected;
+      level.value = connected ? data.output : 0;
+      heartbeat.textContent = '—';
+      if (connected) {
+        heartbeat.textContent = data.heartbeat_age_ms === null ? 'Inactive' : `${data.heartbeat_age_ms} ms`;
+      }
+      fault.textContent = connected ? faultLabels[data.fault] : '—';
+    }
+
+    async function poll() {
+      try {
+        const response = await fetch('/snapshot', {signal: AbortSignal.timeout(2000)});
+        if (!response.ok) throw new Error('Snapshot unavailable');
+        render(await response.json());
+      } catch {
+        render({connection: 'disconnected'});
+      }
+      setTimeout(poll, 500);
+    }
+
+    poll();
+  </script>
+</body>
+</html>
