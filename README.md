@@ -19,13 +19,15 @@ The output is a number stored on the STM32. The LED shows the state. The watcher
 
 Watch **STM LED 3**, the third LED in the row marked `QRB 1 2 / STM 3 4`, near the lower-right corner of the board.
 
-| SAFE · green | FAULT_LATCHED · red |
-| :---: | :---: |
-| <img src="docs/evidence/demo-photos/seraph-safe.png" width="235" height="300" alt="Arduino UNO Q with the green STM LED 3 lit"> | <img src="docs/evidence/demo-photos/seraph-fault-latched.png" width="208" height="300" alt="Arduino UNO Q with the red STM LED 3 lit"> |
+<p align="center">
+  <img src="docs/evidence/demo-photos/seraph-demo-stages.png" width="720" alt="Three equal panels: SAFE at zero with green STM LED 3, RUNNING at simulated output 60 from the terminal, and FAULT_LATCHED at zero with red STM LED 3.">
+</p>
 
-**RUNNING · blue.** The terminal shows the MCU accepting the ramp to 60 after rejecting 61. A board photo of blue STM LED 3 would complete the sequence. The same run recorded a trip at **1,500 ms**, output returning to zero, and ARM being rejected after reconnect.
+The blue stage uses the terminal’s verified **RUNNING · output 60** reading. The full capture shows the rejected request for 61, the **1,500 ms** trip, and the rejected ARM after reconnect. [Original green photo](docs/evidence/demo-photos/seraph-safe.png) · [Original red photo](docs/evidence/demo-photos/seraph-fault-latched.png)
 
-![Live Seraph terminal output showing SAFE at 0, rejection of 61, RUNNING at 60, a cut sender link, FAULT_LATCHED at 0 after 1,500 ms, and rejected rearm](docs/evidence/demo-photos/seraph-demo-terminal.png)
+<p align="center">
+  <img src="docs/evidence/demo-photos/seraph-demo-terminal.png" width="630" alt="Live terminal output showing SAFE at zero, rejection of 61, RUNNING at 60, the sender link cut, FAULT_LATCHED at zero after 1,500 ms, and rejected ARM.">
+</p>
 
 ## Technical design
 
