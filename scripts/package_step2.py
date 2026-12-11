@@ -1,5 +1,6 @@
-"""Package the Step 2 app only; preserve the Step 1 root app and archive."""
+"""Package Step 2 to a new archive; never overwrite a preserved bundle."""
 
+import argparse
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -12,9 +13,16 @@ FILES = (
 
 
 def main():
-    destination = ROOT / "dist" / "AEGIS-step2.zip"
-    destination.parent.mkdir(exist_ok=True)
-    with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "dist" / "AEGIS-step2.zip",
+        help="New archive path; existing files are never overwritten.",
+    )
+    destination = parser.parse_args().output.resolve()
+    if destination.exists():
+        parser.error(f"refusing to overwrite existing archive: {destination}; choose a new --output")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(destination, "x", ZIP_DEFLATED) as archive:
         for name in FILES:
             archive.write(APP / name, name)
         for name in ("STEP2.md", "PROGRESS.md", "HARDWARE_SETUP.md"):
