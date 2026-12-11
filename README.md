@@ -21,10 +21,9 @@ Watch **STM LED 3**, the third LED in the row marked `QRB 1 2 / STM 3 4`, near t
 
 | SAFE · green | FAULT_LATCHED · red |
 | :---: | :---: |
-| <img src="docs/evidence/demo-photos/seraph-safe.png" width="310" alt="Arduino UNO Q with the green STM LED 3 lit"> | <img src="docs/evidence/demo-photos/seraph-fault-latched.png" width="310" alt="Arduino UNO Q with the red STM LED 3 lit"> |
-| The STM32 starts at simulated output zero. | The watchdog returns the output to zero and the STM32 refuses to rearm after reconnect. |
+| <img src="docs/evidence/demo-photos/seraph-safe.png" width="235" height="300" alt="Arduino UNO Q with the green STM LED 3 lit"> | <img src="docs/evidence/demo-photos/seraph-fault-latched.png" width="208" height="300" alt="Arduino UNO Q with the red STM LED 3 lit"> |
 
-The terminal capture shows the middle stage, **RUNNING**, at output 60. It also shows the MCU rejecting 61, tripping after **1,500 ms** in this run, and refusing ARM after reconnect.
+**RUNNING · blue.** The terminal shows the MCU accepting the ramp to 60 after rejecting 61. A board photo of blue STM LED 3 would complete the sequence. The same run recorded a trip at **1,500 ms**, output returning to zero, and ARM being rejected after reconnect.
 
 ![Live Seraph terminal output showing SAFE at 0, rejection of 61, RUNNING at 60, a cut sender link, FAULT_LATCHED at 0 after 1,500 ms, and rejected rearm](docs/evidence/demo-photos/seraph-demo-terminal.png)
 
