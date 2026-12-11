@@ -20,10 +20,10 @@ The output is a number stored on the STM32. The LED shows the state. The watcher
 Watch **STM LED 3**, the third LED in the row marked `QRB 1 2 / STM 3 4`, near the lower-right corner of the board.
 
 <p align="center">
-  <img src="docs/evidence/demo-photos/seraph-demo-stages.png" width="720" alt="Three equal panels: SAFE at zero with green STM LED 3, RUNNING at simulated output 60 from the terminal, and FAULT_LATCHED at zero with red STM LED 3.">
+  <img src="docs/evidence/demo-photos/seraph-demo-stages.png" width="720" alt="Three board photos. Green STM LED 3 indicates SAFE, the center photo shows blue QRB LED 2 alongside the RUNNING result of 60 from the log, and red STM LED 3 indicates FAULT_LATCHED.">
 </p>
 
-The blue stage uses the terminal’s verified **RUNNING · output 60** reading. The full capture shows the rejected request for 61, the **1,500 ms** trip, and the rejected ARM after reconnect. [Original green photo](docs/evidence/demo-photos/seraph-safe.png) · [Original red photo](docs/evidence/demo-photos/seraph-fault-latched.png)
+The center photo shows the blue **QRB LED 2**. The terminal below records the STM32 in **RUNNING** at simulated output **60**, the **1,500 ms** watchdog trip, and the rejected ARM after reconnect. [Original green photo](docs/evidence/demo-photos/seraph-safe.png) · [Original blue photo](docs/evidence/demo-photos/seraph-qrb-blue.png) · [Original red photo](docs/evidence/demo-photos/seraph-fault-latched.png)
 
 <p align="center">
   <img src="docs/evidence/demo-photos/seraph-demo-terminal.png" width="630" alt="Live terminal output showing SAFE at zero, rejection of 61, RUNNING at 60, the sender link cut, FAULT_LATCHED at zero after 1,500 ms, and rejected ARM.">
