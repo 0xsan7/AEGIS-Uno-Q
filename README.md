@@ -28,7 +28,7 @@ Connect the UNO Q over USB-C. From the repository root, build an app ZIP with Py
 python3 -B scripts/package_step3.py --output dist/Seraph-UNO-Q-app.zip
 ```
 
-Import and start **Seraph Live** with Arduino App Lab or the UNO Q’s App CLI. Run the fault demo from the Mac. Stop and start the app before each repeat to clear the latch. [Setup, demo, and watcher commands](docs/DEMO.md)
+Import and start **Seraph Live** with Arduino App Lab or the UNO Q’s App CLI. Run the fault demo from the Mac. Stop and start the app before each repeat to clear the latch. [Setup, demo, and dashboard commands](docs/DEMO.md)
 
 ## Technical design
 

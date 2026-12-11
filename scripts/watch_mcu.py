@@ -12,6 +12,7 @@ from threading import Event, Timer
 
 
 DEFAULT_ADB = Path.home() / "Library/Arduino15/packages/arduino/tools/adb/32.0.0/adb"
+CONTAINER_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 STATE_NAMES = ("SAFE", "RUNNING", "FAULT_LATCHED")
 FAULT_NAMES = ("none", "heartbeat timeout", "startup", "clock")
 
@@ -66,29 +67,11 @@ def display(result, json_output, stream=sys.stdout):
           file=stream, flush=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--adb", type=Path, default=DEFAULT_ADB)
-    parser.add_argument("--serial", required=True, help="UNO Q serial from adb devices")
-    parser.add_argument("--container", required=True, help="Running Step 3 container")
-    parser.add_argument("--samples", type=int, default=60)
-    parser.add_argument("--interval", type=float, default=1.0, help="Seconds between samples")
-    parser.add_argument("--json", action="store_true", help="Emit one JSON record per sample")
-    args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.container):
-        parser.error("invalid container name")
-    # Bound remote work even if the local display is interrupted.
-    if not 1 <= args.samples <= 300 or not 0.25 <= args.interval <= 5:
-        parser.error("samples must be 1..300 and interval 0.25..5 seconds")
-    if args.samples * args.interval > 300:
-        parser.error("requested display duration must be at most 300 seconds")
-
-    command = [str(args.adb), "-s", args.serial, "shell", "-T", "docker", "exec", "-i", "-w",
-               "/app/python", args.container, "/app/.cache/.venv/bin/python", "-B", "-",
-               str(args.samples), str(args.interval)]
-    if not args.json:
-        print("SERAPH / UNO Q live MCU status. Output is simulated.", flush=True)
-    failures = 0
+def read_snapshots(adb, serial, container, samples, interval):
+    """Run a bounded batch of passive Bridge reads through the board's app container."""
+    command = [str(adb), "-s", serial, "shell", "-T", "docker", "exec", "-i", "-w",
+               "/app/python", container, "/app/.cache/.venv/bin/python", "-B", "-",
+               str(samples), str(interval)]
     seen = 0
     expired = Event()
     with TemporaryFile(mode="w+t") as source, TemporaryFile(mode="w+t") as diagnostics:
@@ -102,16 +85,18 @@ def main():
                     process.kill()
 
                 # Bridge can take up to five seconds to make its first connection.
-                timer = Timer(15 + args.samples * max(args.interval, 0.75), stop_at_deadline)
+                timer = Timer(15 + samples * max(interval, 0.75), stop_at_deadline)
                 timer.start()
                 try:
                     for line in process.stdout:
                         if not line.startswith("{"):
                             continue
                         result = json.loads(line)
+                        if (not isinstance(result, dict) or result.get("result") not in
+                                ("success", "unavailable")):
+                            raise ValueError("invalid snapshot record")
                         seen += 1
-                        failures += result["result"] != "success"
-                        display(result, args.json)
+                        yield result
                     code = process.wait()
                 finally:
                     timer.cancel()
@@ -122,19 +107,45 @@ def main():
                         except subprocess.TimeoutExpired:
                             process.kill()
                             process.wait()
-        except KeyboardInterrupt:
-            return 130
-        except (OSError, ValueError, KeyError) as error:
-            display({"result": "unavailable", "detail": str(error)}, args.json)
-            return 2
+        except (OSError, ValueError) as error:
+            yield {"result": "unavailable", "detail": str(error)}
+            return
         diagnostics.seek(0)
-        if expired.is_set() or code or seen != args.samples:
+        if expired.is_set() or code or seen != samples:
             detail = diagnostics.read().strip() or (
-                f"board process ended with exit {code} after {seen} of {args.samples} samples"
+                f"board process ended with exit {code} after {seen} of {samples} samples"
             )
-            display({"result": "unavailable", "detail": detail}, args.json)
-            return 2
-    return 2 if failures else 0
+            yield {"result": "unavailable", "detail": detail}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adb", type=Path, default=DEFAULT_ADB)
+    parser.add_argument("--serial", required=True, help="UNO Q serial from adb devices")
+    parser.add_argument("--container", required=True, help="Running Step 3 container")
+    parser.add_argument("--samples", type=int, default=60)
+    parser.add_argument("--interval", type=float, default=1.0, help="Seconds between samples")
+    parser.add_argument("--json", action="store_true", help="Emit one JSON record per sample")
+    args = parser.parse_args()
+    if not CONTAINER_NAME.fullmatch(args.container):
+        parser.error("invalid container name")
+    # Bound remote work even if the local display is interrupted.
+    if not 1 <= args.samples <= 300 or not 0.25 <= args.interval <= 5:
+        parser.error("samples must be 1..300 and interval 0.25..5 seconds")
+    if args.samples * args.interval > 300:
+        parser.error("requested display duration must be at most 300 seconds")
+
+    if not args.json:
+        print("SERAPH / UNO Q live MCU status. Output is simulated.", flush=True)
+    failed = False
+    try:
+        for result in read_snapshots(args.adb, args.serial, args.container, args.samples,
+                                     args.interval):
+            display(result, args.json)
+            failed |= result["result"] != "success"
+    except KeyboardInterrupt:
+        return 130
+    return 2 if failed else 0
 
 
 if __name__ == "__main__":

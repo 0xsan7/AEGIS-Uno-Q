@@ -42,6 +42,18 @@ Use `--json` on either tool to capture the live records. The watcher marks faile
 
 To run again, stop the Seraph app and start the same ID through App CLI. A supported app restart restores SAFE at zero. ARM requires a fresh heartbeat.
 
+## Open the local dashboard
+
+With Seraph Live running and `SERAPH_SERIAL` and `SERAPH_CONTAINER` set, start the dashboard from the Mac checkout.
+
+```sh
+python3 -B scripts/seraph_dashboard.py --serial "$SERAPH_SERIAL" --container "$SERAPH_CONTAINER"
+```
+
+Open `http://127.0.0.1:8765/` on that Mac. The dashboard listens on loopback and displays MCU state, simulated output, heartbeat age, and fault from the same passive snapshot as the terminal watcher. Use `--port` if the default port is occupied. Press Control-C in the dashboard terminal to stop it.
+
+Run the fault demo in another terminal. The separate dashboard reader should stay connected when the demo cuts its command channel, then show **FAULT_LATCHED** at zero with a heartbeat timeout. If the dashboard loses its own connection to the board, it shows **Disconnected** and clears all four readings. Readings also clear once the last snapshot is three seconds old. Polling resumes automatically when fresh snapshots become available from the selected container.
+
 ## Evidence and scope
 
 - Seraph Live passed a concurrent demo with 32 passive snapshots at 250 ms intervals. The watcher reported SAFE 11 times, RUNNING 17 times, and FAULT_LATCHED four times. It observed output 60 before disconnect and output zero with the heartbeat fault afterward. The MCU thread recorded expiry at 1,500 ms while the watcher was active. [Live watcher samples](evidence/seraph-live-watcher-20261210.jsonl) · [Live demo events](evidence/seraph-live-demo-20261210.jsonl)
